@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>UC_NUEVO DASHBOARD</title>
+  <!--
+    ⚠️ Nota de seguridad (solo informativa):
+    Este archivo es 100% frontend y las credenciales viven en el código del navegador.
+    Úsalo solo para contenidos públicos o de baja sensibilidad. Para seguridad real, usa backend.
+  -->
+  <style>
+    :root {
+      --bg: #0f172a;        /* slate-900 */
+      --fg: #e2e8f0;        /* slate-200 */
+      --muted: #94a3b8;     /* slate-400 */
+      --accent: #22c55e;    /* green-500 */
+      --danger: #ef4444;    /* red-500 */
+      --card: #111827;      /* gray-900 */
+      --card2: #1f2937;     /* gray-800 */
+      --border: #334155;    /* slate-700 */
+      --header-h: 48px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: radial-gradient(1200px 800px at 30% 10%, #1e293b 0%, var(--bg) 55%);
+      color: var(--fg);
+    }
+    .screen { display: none; height: 100%; }
+    .screen.active { display: block; }
+
+    /* Login */
+    .login-wrap {
+      min-height: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: linear-gradient(180deg, var(--card) 0%, var(--card2) 100%);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .card h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+    .card p { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
+    .field { margin-bottom: 14px; }
+    .label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--fg);
+      outline: none;
+    }
+    .input:focus { border-color: #3b82f6; box-shadow: 0 0 0 3px rgba(59,130,246,.25); }
+    .checkbox-row {
+      display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--fg);
+      margin: 8px 0 14px;
+    }
+    .actions { display: grid; gap: 8px; margin-top: 8px; }
+    .btn {
+      appearance: none; border: 0; cursor: pointer; font-weight: 600; border-radius: 12px; padding: 12px 14px;
+    }
+    .btn.primary { background: var(--accent); color: #052e13; }
+    .btn.secondary { background: transparent; color: var(--fg); border: 1px solid var(--border); }
+    .error { color: var(--danger); font-size: 13px; min-height: 18px; }
+
+    /* App */
+    .app {
+      height: 100vh; width: 100vw; display: grid; grid-template-rows: var(--header-h) 1fr;
+    }
+    .app header {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 0 12px; border-bottom: 1px solid var(--border); background: rgba(2,6,23,0.7); backdrop-filter: blur(6px);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: .2px; }
+    .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(34,197,94,.25); }
+    .hud { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+    .hud .pill { border: 1px solid var(--border); padding: 4px 8px; border-radius: 999px; }
+    .hud button { height: 32px; padding: 0 10px; }
+    .frame-wrap { position: relative; height: calc(100vh - var(--header-h)); }
+    .frame-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <!-- LOGIN -->
+  <div id="login-screen" class="screen active">
+    <div class="login-wrap">
+      <form id="login-form" class="card" autocomplete="off">
+        <h1>Ingreso</h1>
+        <p>Accede al dashboard UC • Reset</p>
+
+        <div class="field">
+          <label for="user" class="label">Usuario</label>
+          <input id="user" name="user" class="input" type="text" placeholder="UCxReset" required />
+        </div>
+
+        <div class="field">
+          <label for="pass" class="label">Contraseña</label>
+          <input id="pass" name="pass" class="input" type="password" placeholder="••••••••" required />
+        </div>
+
+        <label class="checkbox-row">
+          <input id="showPass" type="checkbox" /> Mostrar contraseña
+        </label>
+
+        <label class="checkbox-row">
+          <input id="remember" type="checkbox" /> Recordarme (guardar usuario y contraseña)
+        </label>
+
+        <div class="error" id="error"></div>
+
+        <div class="actions">
+          <button type="submit" class="btn primary">Entrar</button>
+          <button type="button" id="clearRemember" class="btn secondary">Olvidar credenciales guardadas</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- APP -->
+  <div id="app-screen" class="screen">
+    <div class="app">
+      <header>
+        <div class="brand"><span class="dot"></span> UC_NUEVO DASHBOARD</div>
+        <div class="hud">
+          <span class="pill">Sesión expira en <b id="timer">10:00</b></span>
+          <button class="btn secondary" id="logoutBtn" title="Cerrar sesión">Salir</button>
+        </div>
+      </header>
+      <div class="frame-wrap">
+        <iframe title="UC_NUEVO DASHBOARD"
+                src="https://app.powerbi.com/view?r=eyJrIjoiNDJjYTZmYjktNTkwNC00NWVmLWE2YTEtMjFmZjA4NzJlMjdhIiwidCI6ImRlMmJkZGZmLWZkMGItNDRjYS04ZmYwLTYyNjEwY2Y0ZWUzNiIsImMiOjR9"
+                allowfullscreen="true"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Constantes de acceso requeridas
+      const VALID_USER = "UCxReset";
+      const VALID_PASS = "Conti2025";
+
+      // Claves de almacenamiento
+      const CREDS_KEY = "uc_saved_creds";         // almacena usuario/contraseña si "Recordarme" está activo
+      const SESSION_KEY = "uc_session_exp";       // timestamp de expiración de sesión (ms epoch)
+
+      // Duración de sesión: 10 minutos
+      const SESSION_MS = 10 * 60 * 1000;
+
+      // Elementos
+      const loginScreen = document.getElementById('login-screen');
+      const appScreen = document.getElementById('app-screen');
+      const loginForm = document.getElementById('login-form');
+      const userInput = document.getElementById('user');
+      const passInput = document.getElementById('pass');
+      const showPass = document.getElementById('showPass');
+      const remember = document.getElementById('remember');
+      const clearRemember = document.getElementById('clearRemember');
+      const errorEl = document.getElementById('error');
+      const timerEl = document.getElementById('timer');
+      const logoutBtn = document.getElementById('logoutBtn');
+
+      let tickHandle = null;
+
+      // Utilidades
+      const b64 = {
+        enc: (obj) => btoa(unescape(encodeURIComponent(JSON.stringify(obj)))),
+        dec: (str) => JSON.parse(decodeURIComponent(escape(atob(str))))
+      };
+
+      function setActive(screen) {
+        if (screen === 'app') {
+          loginScreen.classList.remove('active');
+          appScreen.classList.add('active');
+        } else {
+          appScreen.classList.remove('active');
+          loginScreen.classList.add('active');
+        }
+      }
+
+      function now() { return Date.now(); }
+      function getExp() { return parseInt(localStorage.getItem(SESSION_KEY) || '0', 10); }
+      function setExp(t) { localStorage.setItem(SESSION_KEY, String(t)); }
+      function clearExp() { localStorage.removeItem(SESSION_KEY); }
+
+      function isSessionActive() {
+        const exp = getExp();
+        return exp && now() < exp;
+      }
+
+      function formatMmSs(msLeft) {
+        const total = Math.max(0, Math.floor(msLeft / 1000));
+        const mm = String(Math.floor(total / 60)).padStart(2, '0');
+        const ss = String(total % 60).padStart(2, '0');
+        return `${mm}:${ss}`;
+      }
+
+      function startTicker() {
+        stopTicker();
+        const update = () => {
+          const exp = getExp();
+          const left = exp - now();
+          timerEl.textContent = formatMmSs(left);
+          if (left <= 0) {
+            logout(true);
+          }
+        };
+        update();
+        tickHandle = setInterval(update, 1000);
+      }
+      function stopTicker() {
+        if (tickHandle) { clearInterval(tickHandle); tickHandle = null; }
+      }
+
+      function saveRememberedCreds(u, p) {
+        localStorage.setItem(CREDS_KEY, b64.enc({ u, p }));
+      }
+      function loadRememberedCreds() {
+        try {
+          const raw = localStorage.getItem(CREDS_KEY);
+          if (!raw) return null;
+          return b64.dec(raw);
+        } catch (e) { return null; }
+      }
+      function clearRememberedCreds() {
+        localStorage.removeItem(CREDS_KEY);
+      }
+
+      function login(u, p, rememberMe) {
+        // Validación exacta (sensitiva a mayúsculas/minúsculas)
+        if (u === VALID_USER && p === VALID_PASS) {
+          errorEl.textContent = "";
+          if (rememberMe) saveRememberedCreds(u, p); else clearRememberedCreds();
+          setExp(now() + SESSION_MS);
+          setActive('app');
+          startTicker();
+          return true;
+        } else {
+          errorEl.textContent = "Usuario o contraseña incorrectos.";
+          return false;
+        }
+      }
+
+      function logout(fromExpiry = false) {
+        stopTicker();
+        clearExp();
+        if (fromExpiry) {
+          errorEl.textContent = "La sesión expiró. Vuelve a iniciar sesión.";
+        }
+        setActive('login');
+        passInput.value = ""; // no persistimos la contraseña en campo al cerrar sesión
+      }
+
+      // Eventos
+      loginForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const u = userInput.value.trim();
+        const p = passInput.value;
+        login(u, p, remember.checked);
+      });
+
+      showPass.addEventListener('change', () => {
+        passInput.type = showPass.checked ? 'text' : 'password';
+      });
+
+      clearRemember.addEventListener('click', () => {
+        clearRememberedCreds();
+        remember.checked = false;
+        // No borramos lo escrito manualmente, solo lo guardado en almacenamiento
+      });
+
+      logoutBtn.addEventListener('click', () => logout(false));
+
+      // Prefill de credenciales guardadas
+      const saved = loadRememberedCreds();
+      if (saved) {
+        userInput.value = saved.u || '';
+        passInput.value = saved.p || '';
+        remember.checked = true;
+      }
+
+      // Pantalla inicial según sesión
+      if (isSessionActive()) {
+        setActive('app');
+        startTicker();
+      } else {
+        setActive('login');
+      }
+
+      // Si la pestaña estuvo abierta y alguien cambia el localStorage en otra pestaña, sincronizamos
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === SESSION_KEY) {
+          if (isSessionActive()) {
+            setActive('app');
+            startTicker();
+          } else {
+            logout(true);
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
